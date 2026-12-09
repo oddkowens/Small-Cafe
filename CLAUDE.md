@@ -57,6 +57,9 @@ Wednesday–Sunday special), from a different computer, entirely in the browser.
 
 - Repo lives in `~/Developer/GitHub/Small-Cafe` (outside iCloud — iCloud-evicted files used to stall
   git). Pull first: Ellen's saves and the bots commit to `main` constantly.
+- Two GitHub accounts are signed in; the active `gh` one may be `kyle38120`, which can't write here.
+  `git push` is pinned to `oddkowens` in this repo's config. For `gh` commands that write (runs,
+  releases, workflow dispatch) prefix `GH_TOKEN=$(gh auth token --user oddkowens)`.
 - Local checks: `python3 _build/build_specials.py` (should say "pages already up to date" on a clean
   tree); `cd _video && npm ci && node render.mjs ../specials/<file>.json --still 300 out/f.png`.
 - Test against real data: copy a special to `_video/out/` with edits rather than editing
