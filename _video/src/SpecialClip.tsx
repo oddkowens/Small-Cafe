@@ -32,6 +32,10 @@ export type ClipProps = {
   sticker: string | null; // by the book cover
   stickerDish?: string | null; // by the dish photo
   stickerBook?: string | null; // on the open book at the end
+  // Which corner each scene's sticker (or emoji) sits in; empty = the usual one.
+  stickerSpot?: Corner | null;
+  stickerDishSpot?: Corner | null;
+  stickerBookSpot?: Corner | null;
   emoji: string[]; // decoration pictures (Fluent Emoji 3D), most relevant first
   theme: string;
   durationInFrames: number;
@@ -101,6 +105,21 @@ const Background: React.FC<{ dim?: number }> = ({ dim = 0 }) => (
   </AbsoluteFill>
 );
 
+// Sticker corners per scene: [left x, right x] and [top y, bottom y] of the
+// sticker's box. Cover and dish spots overlap the picture's corner a little,
+// like Ellen's own edits; the book's sit in the empty corners around it.
+export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+const CORNERS = {
+  cover: { x: [120, 760], y: [120, 760], size: 200, usual: "bottom-right" },
+  dish: { x: [40, 840], y: [40, 840], size: 200, usual: "top-left" },
+  book: { x: [40, 850], y: [20, 800], size: 190, usual: "bottom-right" },
+} as const;
+const spot = (scene: keyof typeof CORNERS, corner?: string | null) => {
+  const c = CORNERS[scene];
+  const pick = corner && /^(top|bottom)-(left|right)$/.test(corner) ? corner : c.usual;
+  return { x: c.x[pick.endsWith("left") ? 0 : 1], y: c.y[pick.startsWith("top") ? 0 : 1], size: c.size };
+};
+
 const Sticker: React.FC<{ src: string; frame: number; start: number; x: number; y: number; size?: number }> = ({
   src,
   frame,
@@ -169,7 +188,7 @@ const Floaters: React.FC<{ emoji: string[]; frame: number }> = ({ emoji, frame }
 };
 
 // Everything before the page flip: intro, cover, dish photo, theme decorations.
-const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof timeline> }> = ({ frame, t, cover, photo, sticker, stickerDish, emoji, theme }) => {
+const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof timeline> }> = ({ frame, t, cover, photo, sticker, stickerDish, stickerSpot, stickerDishSpot, emoji, theme }) => {
   const { fps } = useVideoConfig();
   // Each scene's uploaded sticker, else an emoji: the best match by the
   // cover, the next one by the dish.
@@ -206,7 +225,7 @@ const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof ti
               transform: `translateY(${(1 - coverIn) * 120}px) rotate(${(1 - coverIn) * -28}deg) scale(${0.6 + coverIn * 0.4})`,
             }}
           />
-          {coverSticker && <Sticker src={coverSticker} frame={frame} start={t.coverStart} x={760} y={760} />}
+          {coverSticker && <Sticker src={coverSticker} frame={frame} start={t.coverStart} {...spot("cover", stickerSpot)} />}
         </AbsoluteFill>
       )}
 
@@ -223,7 +242,7 @@ const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof ti
           >
             <Img src={staticFile(photo)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${dishZoom})` }} />
           </div>
-          {dishSticker && <Sticker src={dishSticker} frame={frame} start={t.dishStart} x={40} y={40} />}
+          {dishSticker && <Sticker src={dishSticker} frame={frame} start={t.dishStart} {...spot("dish", stickerDishSpot)} />}
         </AbsoluteFill>
       )}
       {/* Last, so they sit on top of the cover and dish rather than behind. */}
@@ -233,7 +252,7 @@ const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof ti
 };
 
 // The open book: logo, summary, dish photo, "Available Now", location.
-const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ frame, start, summary, photo, stickerBook }) => {
+const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ frame, start, summary, photo, stickerBook, stickerBookSpot }) => {
   const { fps } = useVideoConfig();
   const f = frame - start;
   const logoIn = spring({ frame: f - 6, fps, config: { damping: 13 } });
@@ -345,7 +364,7 @@ const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ fra
         </div>
       </div>
 
-      {stickerBook && <Sticker src={stickerBook} frame={frame} start={start + 20} x={850} y={800} size={190} />}
+      {stickerBook && <Sticker src={stickerBook} frame={frame} start={start + 20} {...spot("book", stickerBookSpot)} />}
 
       <AbsoluteFill style={{ border: `10px solid ${GOLD}`, boxSizing: "border-box" }} />
     </AbsoluteFill>

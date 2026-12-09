@@ -174,23 +174,44 @@ content:
       - name: sticker
         label: "Video: sticker on the cover"
         description: >
-          Your own picture by the book cover (bottom right), instead of the first emoji.
+          Your own picture by the book cover (pick the corner below), instead of the first emoji.
           A PNG with a transparent background works best. Needs a book cover.
         type: image
         options:
           media: video
+      - name: sticker_position
+        label: "Video: cover sticker corner"
+        description: Where the cover sticker (or emoji) goes.
+        type: select
+        default: bottom-right
+        options:
+          values: [top-left, top-right, bottom-left, bottom-right]
       - name: sticker_dish
         label: "Video: sticker on the dish"
-        description: Your own picture by the dish photo (top left), instead of the second emoji.
+        description: Your own picture by the dish photo (pick the corner below), instead of the second emoji.
         type: image
         options:
           media: video
+      - name: sticker_dish_position
+        label: "Video: dish sticker corner"
+        description: Where the dish sticker (or emoji) goes.
+        type: select
+        default: top-left
+        options:
+          values: [top-left, top-right, bottom-left, bottom-right]
       - name: sticker_book
         label: "Video: sticker on the book page"
-        description: Your own picture at the end, on the open book (bottom right). Leave empty for none.
+        description: Your own picture at the end, on the open book (pick the corner below). Leave empty for none.
         type: image
         options:
           media: video
+      - name: sticker_book_position
+        label: "Video: book page sticker corner"
+        description: Where the book page sticker (or emoji) goes.
+        type: select
+        default: bottom-right
+        options:
+          values: [top-left, top-right, bottom-left, bottom-right]
       - name: theme
         label: "Video: decoration style"
         description: Animated effects over the cover and dish. "auto" picks from the story (mystery → question marks, romance → hearts, sea → waves…).

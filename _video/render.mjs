@@ -152,6 +152,9 @@ const props = {
   sticker: stage("sticker", "sticker"),
   stickerDish: stage("sticker_dish", "sticker-dish"),
   stickerBook: stage("sticker_book", "sticker-book"),
+  stickerSpot: special.sticker_position || null,
+  stickerDishSpot: special.sticker_dish_position || null,
+  stickerBookSpot: special.sticker_book_position || null,
   emoji,
   theme,
 };
