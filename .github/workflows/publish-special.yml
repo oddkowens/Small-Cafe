@@ -1,5 +1,5 @@
 # Publishes ONE special from the practice branch to the live site: copies that
-# entry and the files it uses (dish photo + phone copy, cover, audio, sticker)
+# entry and the files it uses (dish photo + phone copy, cover, audio, stickers)
 # onto main, rebuilds the pages, and starts the live video. Nothing else on
 # practice comes along — the branches are never merged. Started by the
 # "Publish to live site" button on a practice entry in Pages CMS.
@@ -51,8 +51,12 @@ jobs:
             from=$(printf '%s' "$PAYLOAD" | jq -r '.repository.ref // "practice"')
           fi
           if [ "$from" != "practice" ]; then
-            echo "::error::This special is already on the live site. The Publish button is for specials on the practice branch."
-            exit 1
+            # Pressed on the live site: saving there already published it. Not an
+            # error (Pages CMS shows failures as "failed").
+            echo "::notice::This special is already on the live site — saving publishes it. Nothing to do."
+            echo "### Already live — saving on the live site publishes it. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           git fetch --quiet origin practice
           if [ -z "$path" ] || ! git cat-file -e "origin/practice:$path" 2>/dev/null; then
@@ -63,6 +67,7 @@ jobs:
           echo "title=$(git show "origin/practice:$path" | jq -r .title)" >> "$GITHUB_OUTPUT"
 
       - name: Copy the entry and its files from practice
+        if: steps.which.outputs.skip != 'true'
         env:
           FILE: ${{ steps.which.outputs.path }}
         run: |
@@ -73,7 +78,7 @@ jobs:
             # The dish photo's phone-size copy, made by the practice build.
             small="$(dirname "$p")/750/$(basename "$p")"
             if git cat-file -e "origin/practice:$small" 2>/dev/null; then files+=("$small"); fi
-          done < <(git show "origin/practice:$FILE" | jq -r '[.photo, .cover, .audio, .sticker] | map(select(. != null and . != "")) | .[]')
+          done < <(git show "origin/practice:$FILE" | jq -r '[.photo, .cover, .audio, .sticker, .sticker_dish, .sticker_book] | map(select(. != null and . != "")) | .[]')
           for f in "${files[@]}"; do
             git cat-file -e "origin/practice:$f" 2>/dev/null || { echo "::error::$f is missing on practice"; exit 1; }
             mkdir -p "$(dirname "$f")"
@@ -85,15 +90,18 @@ jobs:
           jq 'del(.video, .video_notes)' "$FILE" > "$FILE.tmp" && mv "$FILE.tmp" "$FILE"
 
       - uses: actions/setup-python@v5
+        if: steps.which.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       - name: Rebuild the pages
+        if: steps.which.outputs.skip != 'true'
         run: |
           pip install --quiet pillow
           python _build/build_specials.py
 
       - name: Publish
+        if: steps.which.outputs.skip != 'true'
         env:
           TARGET: ${{ inputs.target }}
           TITLE: ${{ steps.which.outputs.title }}
@@ -107,7 +115,7 @@ jobs:
           echo "### Published “$TITLE” to $TARGET" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Make the live video
-        if: inputs.target == 'main'
+        if: inputs.target == 'main' && steps.which.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           FILE: ${{ steps.which.outputs.path }}

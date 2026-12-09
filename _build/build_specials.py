@@ -2,6 +2,7 @@
 """Regenerate the Novels & Nibbles special everywhere it appears.
 
     python3 _build/build_specials.py
+    python3 _build/build_specials.py --dates specials/<file>.json   # dates the site shows
 
 Each special is one JSON file in specials/ (edited through Pages CMS, see
 .pages.yml). The special with the latest first day is the current one — live
@@ -170,6 +171,28 @@ def fmt_date(iso):
     return f"{d.month}/{d.day}/{d.year}"
 
 
+def price_text(price):
+    """"15.95" → "$15.95" (the $ is optional in the editor); anything else as typed."""
+    price = (price or "").strip()
+    m = re.fullmatch(r"(\d+)(?:\.(\d{1,2}))?", price)
+    if m:
+        return f"${m.group(1)}.{m.group(2).ljust(2, '0')}" if m.group(2) else f"${m.group(1)}"
+    return price
+
+
+def dates_note(path):
+    """What the website shows for one special's dates, for the editor's notes."""
+    name = os.path.basename(path)
+    with open(path) as f:
+        special = json.load(f)
+    special["_slug"] = name[:-5]
+    if special.get("hide_dates"):
+        return "Dates are hidden on the website."
+    resolve_dates(special)
+    day = lambda iso: datetime.date.fromisoformat(iso).strftime("%a %b %-d")
+    return f"Dates on the website: {day(special['_start'])} – {day(special['_end'])}."
+
+
 def text_html(special, align):
     h = f'style="text-align: {align}; white-space: pre-wrap" data-rte-preserve-empty="true"'
     out = [f"<h3 {h}><u>{html.escape(special['title'], quote=False)}</u></h3>"]
@@ -178,8 +201,8 @@ def text_html(special, align):
     desc = re.sub(r"<p(?:\s[^>]*)?>", f"<h4 {h}>", desc)
     desc = desc.replace("</p>", "</h4>")
     out.append(desc.strip())
-    if special.get("price"):
-        out.append(f"<h4 {h}>{html.escape(special['price'].strip(), quote=False)}</h4>")
+    if price_text(special.get("price")):
+        out.append(f"<h4 {h}>{html.escape(price_text(special.get('price')), quote=False)}</h4>")
     if special.get("_end") and not special.get("hide_dates"):
         out.append(f"<h4 {h}>{fmt_date(special['_start'])} - {fmt_date(special['_end'])}</h4>")
     return "".join(out)
@@ -268,4 +291,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--dates"]:
+        print(dates_note(sys.argv[2]))  # used by _video/render.mjs
+    else:
+        main()

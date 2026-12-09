@@ -28,7 +28,10 @@ export type ClipProps = {
   cover: string | null; // book cover
   audio: string | null;
   audioStartFrame?: number; // where in the audio the clip begins
-  sticker: string | null; // optional themed sticker (PNG with transparency)
+  // Optional uploaded stickers (PNGs with transparency), one per scene.
+  sticker: string | null; // by the book cover
+  stickerDish?: string | null; // by the dish photo
+  stickerBook?: string | null; // on the open book at the end
   emoji: string[]; // decoration pictures (Fluent Emoji 3D), most relevant first
   theme: string;
   durationInFrames: number;
@@ -166,12 +169,12 @@ const Floaters: React.FC<{ emoji: string[]; frame: number }> = ({ emoji, frame }
 };
 
 // Everything before the page flip: intro, cover, dish photo, theme decorations.
-const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof timeline> }> = ({ frame, t, cover, photo, sticker, emoji, theme }) => {
+const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof timeline> }> = ({ frame, t, cover, photo, sticker, stickerDish, emoji, theme }) => {
   const { fps } = useVideoConfig();
-  // The uploaded sticker, else the best-matching emoji, sits by the cover;
-  // the next emoji sits by the dish.
+  // Each scene's uploaded sticker, else an emoji: the best match by the
+  // cover, the next one by the dish.
   const coverSticker = sticker ?? emoji[0] ?? null;
-  const dishSticker = emoji[1] ?? emoji[0] ?? sticker;
+  const dishSticker = stickerDish ?? emoji[1] ?? emoji[0] ?? sticker;
   const bgIn = interpolate(frame, [0, 8], [0, 1], clamp);
 
   const coverIn = spring({ frame: frame - t.coverStart, fps, config: { damping: 14, stiffness: 90 } });
@@ -230,7 +233,7 @@ const FrontScenes: React.FC<ClipProps & { frame: number; t: ReturnType<typeof ti
 };
 
 // The open book: logo, summary, dish photo, "Available Now", location.
-const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ frame, start, summary, photo }) => {
+const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ frame, start, summary, photo, stickerBook }) => {
   const { fps } = useVideoConfig();
   const f = frame - start;
   const logoIn = spring({ frame: f - 6, fps, config: { damping: 13 } });
@@ -341,6 +344,8 @@ const BookScene: React.FC<ClipProps & { frame: number; start: number }> = ({ fra
           smallcafebandb.com
         </div>
       </div>
+
+      {stickerBook && <Sticker src={stickerBook} frame={frame} start={start + 20} x={850} y={800} size={190} />}
 
       <AbsoluteFill style={{ border: `10px solid ${GOLD}`, boxSizing: "border-box" }} />
     </AbsoluteFill>

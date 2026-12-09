@@ -40,7 +40,7 @@ jobs:
           print(os.path.relpath(s[0]["_path"]) if s else "")
           ')
           git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'specials/*.json' | while read -r f; do
-            wants=$(jq -r 'if (.cover // .audio // .audio_link // .sticker // "") != "" then "yes" else "no" end' "$f")
+            wants=$(jq -r 'if (.cover // .audio // .audio_link // .sticker // .sticker_dish // .sticker_book // "") != "" then "yes" else "no" end' "$f")
             if [ "$f" = "$newest" ] || [ "$wants" = "yes" ]; then
               echo "rendering $f"
               gh workflow run render-video.yml --ref "$GITHUB_REF_NAME" -f special="$f"

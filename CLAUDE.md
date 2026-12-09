@@ -10,17 +10,18 @@ Wednesday–Sunday special), from a different computer, entirely in the browser.
 
 - **Editor**: Pages CMS — https://app.pagescms.org/github/oddkowens/Small-Cafe/main/collection/specials,
   configured by `.pages.yml`. One JSON file per special in `specials/`; uploads go to `images/specials/`
-  (website photos) and `_video/uploads/` (cover, audio, sticker — not published).
+  (website photos) and `_video/uploads/` (cover, audio, stickers — not published).
 - **Site build**: `.github/workflows/build-specials.yml` → `_build/build_specials.py` (stdlib + optional
   Pillow). Regenerates only the parts between `<!-- specials:… -->` markers in `novels-nibbles.html`
   (current + previous), `menu.html` (current text) and `index.html` (hero photo). Section layout:
   `_build/special-section.html`. Photo copies → `images/specials/web/{,750/}<name>.webp`.
-- **Video**: saving the newest special (or any with cover/audio/audio_link/sticker) →
+- **Video**: saving the newest special (or any with cover/audio/audio_link/a sticker) →
   `auto-video.yml` → `render-video.yml` → `_video/render.mjs` (Remotion, 1080×1080 MP4) → GitHub
   release `video-<slug>` (`video-<branch>-<slug>` off main) → link + picks + notes written into the
   entry. Template: `_video/src/SpecialClip.tsx`, `PageFlip.tsx`, `themes.tsx`; decorations
-  `_video/decorations.mjs` (Fluent Emoji 3D, MIT). Entry buttons: **Make video**, **Publish to live
-  site** (`publish-special.yml`, copies ONE practice entry + its files to main). Collection button:
+  `_video/decorations.mjs` (Fluent Emoji 3D, MIT). Entry buttons: **Make video**, **Practice only:
+  publish to live site** (`publish-special.yml`, copies ONE practice entry + its files to main; on a
+  main entry it succeeds and does nothing — Ellen kept pressing it after saving and got "failed"). Collection button:
   **Reset practice** (`reset-practice.yml`).
 - **Practice**: branch `practice` → https://practice-small-cafe.landman.workers.dev. Test every editor
   change there first (push the change to practice, save a test entry the way Pages CMS would, check
@@ -33,7 +34,8 @@ Wednesday–Sunday special), from a different computer, entirely in the browser.
   typing. Dates and photo copies are computed on every build. Only the render writes, and only the
   video link / picks / notes, and only when they changed (stable link, no cache-buster).
 - **Dates**: both fields default to "" in `.pages.yml` (Pages CMS otherwise pre-fills TODAY). Empty
-  start = Wednesday of the week in the filename date; Mon/Tue start with no later end → that Wednesday;
+  start = Wednesday of the week in the filename date (render puts "Dates on the
+  website: …" in the Notes field so Ellen needn't type them); Mon/Tue start with no later end → that Wednesday;
   empty or ≤start end → following Sunday. Four oldest specials carry `hide_dates: true`. Hidden `added`
   date (pre-filled today) only sorts the editor list.
 - **Pages CMS uploads fail above ~3 MB** (its host's request limit + base64). Long audio goes in the

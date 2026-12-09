@@ -51,17 +51,18 @@ content:
             Takes about a minute; then switch branches (or reload) to see it.
           button: Reset practice
       - name: publish
-        label: Publish to live site
+        label: "Practice only: publish to live site"
         workflow: publish-special.yml
         ref: main
         scope: entry
         confirm:
-          title: Publish this special to the live site?
+          title: Publish this practice special to the live site?
           message: >
-            Copies just this special — with its photo, cover and audio — from
-            practice to the live site, then makes the live video. Other practice
-            specials aren't touched. Only works on the practice branch; save first.
-            The live site updates in about two minutes.
+            Only needed on the practice site. On the live site, saving already
+            publishes — this button just says so and does nothing. On practice it
+            copies just this special (with its photo, cover, audio and stickers)
+            to the live site, then makes the live video. Save first. The live
+            site updates in about two minutes.
           button: Publish
       - name: make-video
         label: Make video
@@ -89,21 +90,27 @@ content:
         required: true
       - name: start
         label: First day
-        description: Leave empty for this week's Wednesday. Only fill it in if the special starts on a different day. The latest first day is the current special.
+        description: >
+          Leave empty — the website uses this week's Wednesday. Only fill it in if
+          the special starts on a different day. After saving, the dates the
+          website shows appear in "Notes" near the bottom.
         type: date
         default: ""
       - name: end
         label: Last day
-        description: Leave empty for the Sunday after the first day. Only fill it in if the special runs differently.
+        description: Leave empty — the website uses the Sunday after the first day. Only fill it in if the special runs differently.
         type: date
         default: ""
       - name: price
         label: Price
-        description: e.g. $16.95
+        description: e.g. 16.95 (the $ is added for you)
         type: string
       - name: photo
         label: Photo of the dish
-        description: Used on the Novels & Nibbles page, as the homepage background, and in the video.
+        description: >
+          Used on the Novels & Nibbles page, as the homepage background, and in the
+          video. Photos over about 3 MB won't upload — send it from the phone at a
+          smaller size (or take a screenshot of it) and upload that.
         type: image
         required: true
       - name: description
@@ -163,6 +170,27 @@ content:
           then shows its picks here. To choose your own, type emoji here
           (Windows key + . on Windows, Ctrl + Cmd + Space on a Mac) and save again.
         type: string
+      # Your own stickers (e.g. made in Canva), one per scene of the video.
+      - name: sticker
+        label: "Video: sticker on the cover"
+        description: >
+          Your own picture by the book cover (bottom right), instead of the first emoji.
+          A PNG with a transparent background works best. Needs a book cover.
+        type: image
+        options:
+          media: video
+      - name: sticker_dish
+        label: "Video: sticker on the dish"
+        description: Your own picture by the dish photo (top left), instead of the second emoji.
+        type: image
+        options:
+          media: video
+      - name: sticker_book
+        label: "Video: sticker on the book page"
+        description: Your own picture at the end, on the open book (bottom right). Leave empty for none.
+        type: image
+        options:
+          media: video
       - name: theme
         label: "Video: decoration style"
         description: Animated effects over the cover and dish. "auto" picks from the story (mystery → question marks, romance → hearts, sea → waves…).
@@ -176,18 +204,14 @@ content:
         type: string
         readonly: true
       - name: video_notes
-        label: "Video: notes"
-        description: Anything to fix from the last video (e.g. a book cover too small to look sharp).
+        label: Notes
+        description: >
+          Filled in about a minute after saving (reload to see it): the dates the
+          website shows, and anything to fix (e.g. a book cover too small to look sharp).
         type: text
         readonly: true
 
       # ── Rarely needed ──
-      - name: sticker
-        label: "Extra: your own sticker"
-        description: Your own picture (e.g. made in Canva) to use by the cover instead of the first emoji. A PNG with a transparent background works best.
-        type: image
-        options:
-          media: video
       - name: hero_focus
         label: "Extra: homepage photo focus"
         description: Which part of the dish photo to keep in view on the wide homepage banner.

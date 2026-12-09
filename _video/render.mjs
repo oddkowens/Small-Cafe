@@ -4,7 +4,7 @@
 //   node render.mjs ../specials/2026-09-23-brady-bunch-book-….json [out.mp4]
 //   node render.mjs ../specials/….json --still 400 frame.png   # one frame, for checking layout
 //
-// Copies that week's photo / cover / audio / sticker into public/week/ (Remotion
+// Copies that week's photo / cover / audio / stickers into public/week/ (Remotion
 // serves files from public/; an "audio link" is downloaded there instead),
 // picks and downloads the decoration emoji (see
 // decorations.mjs), works out the length from the audio, and renders a
@@ -150,6 +150,8 @@ const props = {
   cover,
   audio,
   sticker: stage("sticker", "sticker"),
+  stickerDish: stage("sticker_dish", "sticker-dish"),
+  stickerBook: stage("sticker_book", "sticker-book"),
   emoji,
   theme,
 };
@@ -174,6 +176,18 @@ if (props.audio) {
 }
 props.durationInFrames = Math.round(Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, seconds)) * FPS);
 
+// The dates the website shows (worked out by the site build), so Ellen can see
+// them without typing them in.
+let dates = "";
+try {
+  dates = execFileSync("python3", [path.join(REPO, "_build", "build_specials.py"), "--dates", path.resolve(specialPath)], { encoding: "utf8" }).trim();
+} catch {
+  console.log("couldn't work out the website dates (python3 missing?)");
+}
+if (!special.price?.trim()) warn("No price, so the website doesn't show one.");
+const typedSummary = plain(special.video_summary || "");
+if (typedSummary.length > 450) warn(`The book page text is long (${typedSummary.length} letters), so it's printed small. 2–4 sentences fit best.`);
+
 const outDir = path.join(HERE, "out");
 fs.mkdirSync(outDir, { recursive: true });
 const propsFile = path.join(outDir, "props.json");
@@ -181,7 +195,7 @@ fs.writeFileSync(propsFile, JSON.stringify(props, null, 2));
 // What was used, so the workflow can show it in the editor for next time.
 fs.writeFileSync(
   path.join(outDir, "picked.json"),
-  JSON.stringify({ decorations: picks.map((e) => e.glyph).join(""), theme, notes: notes.join(" ") || "All good." }),
+  JSON.stringify({ decorations: picks.map((e) => e.glyph).join(""), theme, notes: [dates, ...(notes.length ? notes : ["All good."])].filter(Boolean).join(" ") }),
 );
 console.log(`${special.title}: ${(props.durationInFrames / FPS).toFixed(1)}s, theme ${theme}, decorations ${picks.map((e) => e.glyph).join(" ") || "none"}`);
 
