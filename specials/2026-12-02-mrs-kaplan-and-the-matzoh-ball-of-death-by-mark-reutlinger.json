@@ -5,7 +5,7 @@
   "end": "2026-12-06",
   "price": "$12.95",
   "photo": "/images/specials/IMG_2199.jpeg",
-  "description": "<p><strong>Mrs. Kaplan and the Matzoh Ball of Death by Mark Reutlinger</strong></p><p>This week’s Novels and Nibbles shares a story about Matzoh Ball Soup. When someone dies after eating Mrs. Kaplan’s famous matzoh ball soup, she and her best friend Ida set out to figure out what really happened. These wonderfully nosy pair of sleuths provide plenty of humor and make you want to curl up with a bowl of soup and read one more chapter.</p><p>Our Matzoh Ball Soup starts with a whole chicken simmered low and slow with sweet carrots, celery, onion, garlic, and bunches dill and parsley. The result? A rich golden broth with tender shreds of chicken and pillowy matzoh balls that soak up that slow simmered goodness.&nbsp;</p><p>This is the kind of soup that warms you up from the first spoonful and makes you wish you’d ordered a bigger bowl.</p>",
+  "description": "<p>This week’s Novels and Nibbles shares a story about Matzoh Ball Soup. When someone dies after eating Mrs. Kaplan’s famous matzoh ball soup, she and her best friend Ida set out to figure out what really happened. These wonderfully nosy pair of sleuths provide plenty of humor and make you want to curl up with a bowl of soup and read one more chapter.</p><p>Our Matzoh Ball Soup starts with a whole chicken simmered low and slow with sweet carrots, celery, onion, garlic, and bunches dill and parsley. The result? A rich golden broth with tender shreds of chicken and pillowy matzoh balls that soak up that slow simmered goodness.&nbsp;</p><p>This is the kind of soup that warms you up from the first spoonful and makes you wish you’d ordered a bigger bowl.</p>",
   "cover": "/_video/uploads/81DZl6ElOIL._UF1000,1000_QL80_.jpg",
   "audio": "/_video/uploads/Matzo Ball Soup (1).mp3",
   "audio_start": "2:13",
@@ -13,8 +13,8 @@
   "video_summary": "When someone dies after eating Mrs. Kaplan’s famous matzoh ball soup, she and her best friend Ida set out to figure out what really happened. These wonderfully nosy pair of sleuths provide plenty of humor and make you want to curl up with a bowl of soup and read one more chapter.",
   "decorations": "🔍❔😋",
   "theme": "stars",
-  "hero_focus": "bottom",
-  "hide_dates": false,
   "video": "https://github.com/oddkowens/Small-Cafe/releases/download/video-2026-12-02-mrs-kaplan-and-the-matzoh-ball-of-death-by-mark-reutlinger/2026-12-02-mrs-kaplan-and-the-matzoh-ball-of-death-by-mark-reutlinger.mp4",
-  "video_notes": "All good."
+  "video_notes": "All good.",
+  "hero_focus": "bottom",
+  "hide_dates": false
 }
