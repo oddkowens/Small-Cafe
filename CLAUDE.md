@@ -1,0 +1,64 @@
+# Small Cafe B&B — smallcafebandb.com
+
+Static site on Cloudflare Workers (Worker `small-cafe`, account `landman`), deployed on every push to
+`main`. Built from the old Squarespace site; see README.md for the full picture. This file is the
+working brief for changing the **weekly Novels & Nibbles specials editor** (Pages CMS) and its
+automation. Kyle and his sister **Ellen** run it; Ellen posts almost every special (Tuesdays, for a
+Wednesday–Sunday special), from a different computer, entirely in the browser.
+
+## How the pieces fit
+
+- **Editor**: Pages CMS — https://app.pagescms.org/github/oddkowens/Small-Cafe/main/collection/specials,
+  configured by `.pages.yml`. One JSON file per special in `specials/`; uploads go to `images/specials/`
+  (website photos) and `_video/uploads/` (cover, audio, sticker — not published).
+- **Site build**: `.github/workflows/build-specials.yml` → `_build/build_specials.py` (stdlib + optional
+  Pillow). Regenerates only the parts between `<!-- specials:… -->` markers in `novels-nibbles.html`
+  (current + previous), `menu.html` (current text) and `index.html` (hero photo). Section layout:
+  `_build/special-section.html`. Photo copies → `images/specials/web/{,750/}<name>.webp`.
+- **Video**: saving the newest special (or any with cover/audio/audio_link/sticker) →
+  `auto-video.yml` → `render-video.yml` → `_video/render.mjs` (Remotion, 1080×1080 MP4) → GitHub
+  release `video-<slug>` (`video-<branch>-<slug>` off main) → link + picks + notes written into the
+  entry. Template: `_video/src/SpecialClip.tsx`, `PageFlip.tsx`, `themes.tsx`; decorations
+  `_video/decorations.mjs` (Fluent Emoji 3D, MIT). Entry buttons: **Make video**, **Publish to live
+  site** (`publish-special.yml`, copies ONE practice entry + its files to main). Collection button:
+  **Reset practice** (`reset-practice.yml`).
+- **Practice**: branch `practice` → https://practice-small-cafe.landman.workers.dev. Test every editor
+  change there first (push the change to practice, save a test entry the way Pages CMS would, check
+  the site + video), then put it on `main`, then reset practice (`git push -f origin main:practice`).
+
+## Rules learned the hard way
+
+- **Never write back into a special's JSON from the build.** Pages CMS refuses to save an entry that
+  changed since it was opened ("File has changed since you last loaded it") and the user loses their
+  typing. Dates and photo copies are computed on every build. Only the render writes, and only the
+  video link / picks / notes, and only when they changed (stable link, no cache-buster).
+- **Dates**: both fields default to "" in `.pages.yml` (Pages CMS otherwise pre-fills TODAY). Empty
+  start = Wednesday of the week in the filename date; Mon/Tue start with no later end → that Wednesday;
+  empty or ≤start end → following Sunday. Four oldest specials carry `hide_dates: true`. Hidden `added`
+  date (pre-filled today) only sorts the editor list.
+- **Pages CMS uploads fail above ~3 MB** (its host's request limit + base64). Long audio goes in the
+  `audio_link` field (Google Drive / Dropbox / direct link), downloaded at render time.
+- **Cover is exactly the upload** (an automatic Google Books lookup used to replace small uploads —
+  removed on purpose). No cover → the clip starts on the dish.
+- **`.assetsignore` is gitignore syntax: anchor patterns** (`/specials`, not `specials`, which also hid
+  `images/specials/` and broke every uploaded photo).
+- Uploaded filenames keep spaces — URL-encode paths in HTML (srcset is space-separated).
+- `wrangler.jsonc` needs `"previews": {}` or Cloudflare's practice-branch deploys fail.
+- A commit touching many `specials/*.json` (e.g. adding a field to all) re-renders every touched video
+  with video fields. Use `[skip ci]` in the head commit when that's not wanted.
+- `render-video.yml` concurrency is per special; a shared group made GitHub cancel queued renders.
+- Remotion is free for companies of ≤3 people (ODD qualifies). Remotion's bundled ffmpeg can't write
+  `.m4a` (use wav/mp3 in tests).
+- Squarespace-era components rely on `static-shim.js/.css` (gallery reel, masonry, banner slideshow,
+  section dividers, fit-mode images, card image blocks stacked on phones via `.sqs-narrow-width`).
+  Third-party widgets (Elfsight Google Reviews on What People Say) need their own script tags.
+
+## Working here
+
+- Repo lives in `~/Developer/GitHub/Small-Cafe` (outside iCloud — iCloud-evicted files used to stall
+  git). Pull first: Ellen's saves and the bots commit to `main` constantly.
+- Local checks: `python3 _build/build_specials.py` (should say "pages already up to date" on a clean
+  tree); `cd _video && npm ci && node render.mjs ../specials/<file>.json --still 300 out/f.png`.
+- Test against real data: copy a special to `_video/out/` with edits rather than editing
+  `specials/` on main.
+- After changing the editor, tell Kyle what Ellen will see (reload Pages CMS to pick up `.pages.yml`).
