@@ -2314,7 +2314,19 @@
 >
   
     
-<script src="https://apps.elfsight.com/p/platform.js" defer></script><div class="elfsight-app-eb4a87dd-9d1f-4645-b183-19cfe677fa1e"></div>
+<!-- Elfsight Facebook Feed (replaces the old disabled widget eb4a87dd…) -->
+<div class="sc-fb-slot"><div class="sc-fb-float">
+<script src="https://elfsightcdn.com/platform.js" async></script>
+<div class="elfsight-app-c1153f63-28d4-4e24-b6b2-b18dc3f7a4b2" data-elfsight-app-lazy></div>
+</div></div>
+<style>
+  /* Desktop/tablet: float over the hero photo, so the feed doesn't stretch the grid rows
+     (and the menu box beside it). Phones: normal flow under Novels & Nibbles. */
+  @media (min-width: 768px) {
+    .sc-fb-slot { position: relative; }
+    .sc-fb-float { position: absolute; top: 0; left: 0; right: 0; z-index: 2; }
+  }
+</style>
   
   
 

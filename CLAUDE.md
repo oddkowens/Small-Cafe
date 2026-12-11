@@ -70,7 +70,8 @@ Client contact: Robert (owner). Requests usually arrive as forwarded emails/scre
   or overlapped usually needs a shim rule, not a page edit. The same shim is the master copy in
   `~/Documents/Claude/squarespace-tools/` (with the converter `sqs2static.py`): port shim fixes there.
 - Third-party widgets need their own script tag: Elfsight Google Reviews on What People Say
-  (`apps.elfsight.com/p/platform.js`); the homepage Elfsight widget is disabled in their account.
+  (`apps.elfsight.com/p/platform.js`); homepage: Elfsight Facebook Feed `c1153f63…` (Dec 2026, replaced the disabled `eb4a87dd…`),
+  floated over the hero on ≥768px so it doesn't stretch the menu box (`.sc-fb-slot` in `index.html`).
 - Images: originals in `images/`, `.webp` + `750/` variants; keep `srcset` working, URL-encode spaces.
 - `_redirects` holds old Squarespace URLs → new pages; add one when renaming/removing a page.
 - Before calling a change done: check the live page at phone (390), tablet (768) and desktop (1280)
