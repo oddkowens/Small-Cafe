@@ -2,8 +2,8 @@
 
 Static site on Cloudflare Workers (Worker `small-cafe`, account `landman`), deployed on every push to
 `main`. Built from the old Squarespace site; see README.md for the full picture. This file is the
-working brief for changing the **weekly Novels & Nibbles specials editor** (Pages CMS) and its
-automation. Kyle and his sister **Ellen** run it; Ellen posts almost every special (Tuesdays, for a
+working brief for the **weekly Novels & Nibbles specials editor** (Pages CMS) and its automation,
+and for general website updates (section near the end). Kyle and his sister **Ellen** run it; Ellen posts almost every special (Tuesdays, for a
 Wednesday–Sunday special), from a different computer, entirely in the browser.
 
 ## How the pieces fit
@@ -54,6 +54,30 @@ Wednesday–Sunday special), from a different computer, entirely in the browser.
 - Squarespace-era components rely on `static-shim.js/.css` (gallery reel, masonry, banner slideshow,
   section dividers, fit-mode images, card image blocks stacked on phones via `.sqs-narrow-width`).
   Third-party widgets (Elfsight Google Reviews on What People Say) need their own script tags.
+
+## General website updates (non-specials)
+
+Client contact: Robert (owner). Requests usually arrive as forwarded emails/screenshots via Kyle.
+
+- Pages are hand-kept HTML converted from Squarespace (`index`, `b-and-b`, `menu`, `novels-nibbles`,
+  `photos`, `famous-eats`, `eating-america`, `around-the-world-new`, `what-people-say`). Header/footer
+  are repeated in every page: a change to hours, phone, address or nav must be made in all 9 files,
+  including the JSON-LD structured data (`openingHours`, 24h format). Hours today: weekends 8:00–2:00.
+- Never edit inside `<!-- specials:… -->` markers by hand; the specials build overwrites them.
+- Squarespace's JavaScript is gone. `static-shim.js` / `static-shim.css` re-create what pages need
+  (gallery reel, masonry, banner slideshow, section-divider shapes, fit-mode images, scroll fade-in,
+  `.sqs-narrow-width` stacking of card images on phones). A component that looks invisible, squeezed
+  or overlapped usually needs a shim rule, not a page edit. The same shim is the master copy in
+  `~/Documents/Claude/squarespace-tools/` (with the converter `sqs2static.py`): port shim fixes there.
+- Third-party widgets need their own script tag: Elfsight Google Reviews on What People Say
+  (`apps.elfsight.com/p/platform.js`); the homepage Elfsight widget is disabled in their account.
+- Images: originals in `images/`, `.webp` + `750/` variants; keep `srcset` working, URL-encode spaces.
+- `_redirects` holds old Squarespace URLs → new pages; add one when renaming/removing a page.
+- Before calling a change done: check the live page at phone (390), tablet (768) and desktop (1280)
+  widths for squeezed text, horizontal overflow and hidden/broken images. Push to `practice` first for
+  anything risky; `main` deploys to the live site in ~1 minute.
+- Not done yet (Kyle's call): cancelling the Squarespace website plan (save the unlisted Careers and
+  Location pages first) and transferring the domain to Cloudflare before its renewal (late April 2027).
 
 ## Working here
 
